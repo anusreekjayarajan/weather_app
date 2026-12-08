@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather App</title>
+<style>
+  /* To use your own picture, replace the url(...) below with your image,
+     for example: url('background.jpg') (keep the image next to this file). */
+  :root {
+    --bg-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231e5fbf'/%3E%3Cstop offset='1' stop-color='%23a9d6ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3Ccircle cx='980' cy='160' r='70' fill='%23ffe08a'/%3E%3Cg fill='%23fff' opacity='.9'%3E%3Cellipse cx='200' cy='200' rx='120' ry='36'/%3E%3Cellipse cx='280' cy='180' rx='80' ry='34'/%3E%3Cellipse cx='700' cy='320' rx='140' ry='40'/%3E%3Cellipse cx='790' cy='296' rx='90' ry='36'/%3E%3Cellipse cx='300' cy='520' rx='150' ry='42'/%3E%3Cellipse cx='400' cy='496' rx='95' ry='38'/%3E%3Cellipse cx='1000' cy='600' rx='130' ry='38'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font-family: Arial, sans-serif; color: #1a1a1a;
+    background: var(--bg-image) center / cover fixed no-repeat, #5b9be0;
+  }
+  header { background: #0f3d7a; color: #fff; text-align: center; padding: 16px; font-size: 1.6rem; font-weight: bold; }
+
+  main { max-width: 520px; margin: 0 auto; padding: 28px 16px 40px; }
+  h2 { text-align: center; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.35); margin: 0 0 18px; }
+
+  form { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; padding: 10px; border: 0; border-radius: 6px; font-size: 1rem; }
+  button { padding: 10px 18px; border: 0; border-radius: 6px; background: #0f3d7a; color: #fff; font-size: 1rem; cursor: pointer; }
+  button:hover { background: #0b2f5f; }
+
+  #msg { color: #fff; background: rgba(160, 20, 20, .85); padding: 8px 12px; border-radius: 6px; margin-top: 12px; }
+  #msg:empty { display: none; }
+
+  .card { background: rgba(255,255,255,.92); border-radius: 10px; padding: 14px 16px; margin-top: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .card h3 { margin: 0 0 8px; }
+  .card p { margin: 5px 0; }
+</style>
+</head>
+<body>
+  <header>Weather App</header>
+
+  <main>
+    <h2>Check your weather</h2>
+
+    <form id="form">
+      <input id="cityname" type="text" placeholder="Enter your city..." aria-label="City name">
+      <button type="submit">check</button>
+    </form>
+    <p id="msg" role="alert"></p>
+
+    <div id="output"></div>
+  </main>
+
+  <script>
+    const apiKey = "5b4bee0ba241d092159faf007e166080"
+
+    const form = document.getElementById("form")
+    const input = document.getElementById("cityname")
+    const msg = document.getElementById("msg")
+    const output = document.getElementById("output")
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault()
+      const city = input.value.trim()
+      if (!city) {
+        msg.textContent = "Enter city name"
+        return
+      }
+      msg.textContent = ""
+
+      fetch(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${apiKey}&units=metric`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (Number(data.cod) !== 200) {
+            output.replaceChildren()
+            msg.textContent = "Spelling incorrect"
+            return
+          }
+          const card = document.createElement("div")
+          card.className = "card"
+          card.innerHTML = `
+            <h3>${data.name}, ${data.sys.country}</h3>
+            <p>Description: ${data.weather[0].description}</p>
+            <p>Date: ${new Date(data.dt * 1000).toLocaleDateString()}</p>
+            <p>Temperature: ${data.main.temp} °C</p>
+            <p>Humidity: ${data.main.humidity}%</p>
+            <p>Wind Speed: ${data.wind.speed} m/s</p>
+            <p>Minimum Temperature: ${data.main.temp_min} °C</p>
+            <p>Maximum Temperature: ${data.main.temp_max} °C</p>`
+          output.replaceChildren(card)   // old card removed, only the new one shows
+          input.value = ""
+        })
+        .catch(() => {
+          msg.textContent = "Network problem. Try again."
+        })
+    })
+  </script>
+</body>
+</html>
